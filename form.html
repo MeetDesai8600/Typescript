@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body{
+            display: grid;
+            place-content: center;
+            height: 100vh;
+            background: linear-gradient(to right bottom,#08203e,#557c93);
+            color: #fff;
+            font-size: 24px;
+        }
+        #submit{
+            border: 2;
+            color: white;
+            background-color: black;
+            font-size: 24px;
+        }
+        form{
+    display: grid;
+    grid-template-columns: 150px 250px;
+    gap: 10px;
+}
+    </style>
+</head>
+<body>
+    <form action="">
+        <label for="Title">Title:</label>
+        <input type="text" id="title">
+        <label for="ImgUrl">Image Url:</label>
+        <input type="text" id="ImgUrl">
+        <label for="ImgPrice">Image Price:</label>
+        <input type="text" id="ImgPrice">
+        <label for="WebLink">Web Link:</label>
+        <input type="text" name="" id="WebLink">
+        <label for="Description">Description:</label>
+        <input type="text" name="" id="Description">
+        <input type="submit" value="submit" id="submit">
+    </form>
+</body>
+<script src="form.js"></script>
+</html>
