@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <style>
+        #container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    background-color: #007bff;
+    color: white;
+}
+
+#time {
+    background: white;
+    color: #007bff;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 18px;
+    font-weight: bold;
+}
+        #quiz-box {
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    background-color: #f9f9f9;
+}
+
+#questions {
+    font-size: 20px;
+    margin-bottom: 20px;
+}
+
+.option {
+    display: block;
+    background: white;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.option:hover {
+    background-color: #f1f1f1;
+}
+
+.option input {
+    margin-right: 10px;
+}
+
+#btn-container {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    background-color: #007bff;
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+    </style>
+</head>
+
+<body>
+
+    <div id="container">
+    <h1>Quiz Test</h1>
+    <h2 id="time">Time: 30s</h2>
+</div>
+    <div id="quiz-box">
+    <h3 id="questions"></h3>
+
+    <div id="option-container">
+        <label class="option">
+            <input type="radio" name="quizopt" value="0">
+            <span id="label1"></span>
+        </label>
+
+        <label class="option">
+            <input type="radio" name="quizopt" value="1">
+            <span id="label2"></span>
+        </label>
+
+        <label class="option">
+            <input type="radio" name="quizopt" value="2">
+            <span id="label3"></span>
+        </label>
+
+        <label class="option">
+            <input type="radio" name="quizopt" value="3">
+            <span id="label4"></span>
+        </label>
+    </div>
+
+    <div id="btn-container">
+        <button id="prev">Prev</button>
+        <button id="next">Next</button>
+    </div>
+</div>
+
+    <script>
+        const quiz = [
+            {
+                questions: "What is HTML?",
+                options: ["Hyper Text Markup Language", "Hard markup Language", "Hyper Text Make Language", "None of above"],
+                correct: 0
+            },
+            {
+                questions: "What is CSS?",
+                options: ["Cascading Style Sheets", "Computer Style Sheets", "Creative Style System", "None of above"],
+                correct: 0
+            },
+            {
+                questions: "What is JavaScript?",
+                options: ["Programming Language", "Markup Language", "Styling Language", "None of above"],
+                correct: 0
+            }
+        ];
+        let timerEl = document.getElementById("time");
+        let questionEl = document.getElementById("questions");
+        let options = document.querySelectorAll('input[name="quizopt"]');
+        let labels = [
+            document.getElementById("label1"),
+            document.getElementById("label2"),
+            document.getElementById("label3"),
+            document.getElementById("label4")
+        ];
+
+        let prevbtn = document.getElementById("prev");
+        let nextbtn = document.getElementById("next");
+        
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        
+        let timeLeft = 30;
+        let timer;
+        // let timerEl = document.getElementById("time");  
+        
+        function startTimer() {
+            clearInterval(timer);
+            timeLeft = 30;
+            
+            timerEl.innerHTML = "Time: " + timeLeft + "s";
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                timerEl.innerHTML = "Time: " + timeLeft + "s";
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    nextbtn.click(); // auto next
+                }
+            }, 1000);
+        }
+        function loadQuestion() {
+    let current = quiz[currentQuestionIndex];
+
+    questionEl.innerHTML = `${currentQuestionIndex + 1}. ${current.questions}`;
+
+    current.options.forEach((opt, index) => {
+        labels[index].textContent = opt;
+
+        // restore selected answer when going back
+        options[index].checked = userAnswers[currentQuestionIndex] === index;
+    });
+
+    startTimer();
+}
+
+        function getSelected() {
+            let selected = -1;
+            options.forEach((opt, index) => {
+                if (opt.checked) selected = index;
+            });
+            return selected;
+        }
+        nextbtn.addEventListener("click", () => {
+    clearInterval(timer);
+
+    let selected = getSelected();
+     userAnswers[currentQuestionIndex] = selected;
+    // only check answer if selected
+    if (selected !== -1 && selected === quiz[currentQuestionIndex].correct) {
+        score++;
+    }
+
+    currentQuestionIndex++;
+
+    if (currentQuestionIndex < quiz.length) {
+        loadQuestion();
+    } else {
+        questionEl.innerHTML = `Quiz Finished! Score: ${score}/${quiz.length}`;
+        document.getElementById("option-container").style.display = "none";
+        nextbtn.style.display = "none";
+        prevbtn.style.display = "none";
+        timerEl.style.display = "none";
+        showResult();
+    }
+});
+function showResult() {
+    let resultHTML = `
+        <div style="max-width:700px; margin:30px auto; font-family:Arial;">
+            <h2 style="text-align:center;">Quiz Finished 🎉</h2>
+            <h3 style="text-align:center;">Score: ${score}/${quiz.length}</h3>
+    `;
+
+    quiz.forEach((q, index) => {
+        let userAns = userAnswers[index];
+        let correctAns = q.correct;
+        let isCorrect = userAns === correctAns;
+
+        resultHTML += `
+            <div style="
+                border:1px solid #ccc;
+                border-radius:10px;
+                padding:15px;
+                margin-top:15px;
+                box-shadow:0 2px 5px rgba(0,0,0,0.1);
+            ">
+                <p style="font-weight:bold;">
+                    Q${index + 1}. ${q.questions}
+                </p>
+
+                <p>
+                    Your Answer: 
+                    <span style="
+                        color:${isCorrect ? 'green' : 'red'};
+                        font-weight:bold;
+                    ">
+                        ${userAns !== -1 ? q.options[userAns] : "Not Attempted"}
+                    </span>
+                </p>
+
+                ${
+                    !isCorrect
+                        ? `<p>
+                            Correct Answer: 
+                            <span style="color:green; font-weight:bold;">
+                                ${q.options[correctAns]}
+                            </span>
+                           </p>`
+                        : `<p style="color:green; font-weight:bold;">✔ Correct</p>`
+                }
+            </div>
+        `;
+    });
+
+    resultHTML += `
+        <div style="text-align:center; margin-top:20px;">
+            <button onclick="location.reload()" style="
+                padding:10px 20px;
+                font-size:16px;
+                border:none;
+                border-radius:5px;
+                background-color:#007bff;
+                color:white;
+                cursor:pointer;
+            ">
+                Restart Quiz
+            </button>
+        </div>
+        </div>
+    `;
+
+    document.body.innerHTML = resultHTML;
+}
+        prevbtn.addEventListener("click", () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion();
+            }
+        });
+        
+        loadQuestion();
+    </script>
+
+</body>
+</html>
